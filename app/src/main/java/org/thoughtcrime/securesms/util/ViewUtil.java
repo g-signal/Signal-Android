@@ -406,6 +406,23 @@ public final class ViewUtil {
     return result;
   }
 
+  /** Returns whether the current device is using gesture navigation. */
+  public static boolean isGestureNavigation(@NonNull Resources resources, @Nullable WindowInsetsCompat rootInsets) {
+    if (rootInsets != null && rootInsets.getInsets(WindowInsetsCompat.Type.systemGestures()).bottom > 0) {
+      return true;
+    }
+
+    int resourceId = resources.getIdentifier("config_navBarInteractionMode", "integer", "android");
+    if (resourceId > 0) {
+      try {
+        return resources.getInteger(resourceId) == 2;
+      } catch (Resources.NotFoundException ignored) {
+        // Fall through when the device does not expose the navigation mode resource.
+      }
+    }
+    return false;
+  }
+
   public static void hideKeyboard(@NonNull Context context, @NonNull View view) {
     InputMethodManager inputManager = (InputMethodManager) context.getSystemService(Activity.INPUT_METHOD_SERVICE);
     inputManager.hideSoftInputFromWindow(view.getWindowToken(), 0);

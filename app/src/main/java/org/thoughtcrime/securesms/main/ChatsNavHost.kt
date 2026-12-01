@@ -240,6 +240,8 @@ class ChatNavGraphState private constructor(
   }
 
   fun writeContentToGraphicsLayer(): Modifier {
+    if (windowSizeClass.isSplitPane()) return Modifier
+
     return Modifier.drawWithContent {
       graphicsLayer.record {
         this@drawWithContent.drawContent()

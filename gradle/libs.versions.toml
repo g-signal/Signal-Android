@@ -5,8 +5,8 @@
 # SDK & Build Versions
 buildTools = "35.0.0"
 compileSdk = "android-36"
-targetSdk = "35"
-minSdk = "23"
+targetSdk = "36"
+minSdk = "24"
 ndk = "28.0.13004108"
 javaVersion = "17"
 kotlinJvmTarget = "17"
@@ -143,7 +143,7 @@ androidx-emoji2 = "androidx.emoji2:emoji2:1.5.0"
 androidx-documentfile = "androidx.documentfile:documentfile:1.0.1"
 androidx-credentials = "androidx.credentials:credentials:1.5.0"
 androidx-credentials-compat = "androidx.credentials:credentials-play-services-auth:1.5.0"
-android-billing = "com.android.billingclient:billing-ktx:7.1.1"
+android-billing = "com.android.billingclient:billing-ktx:8.3.0"
 
 # Billing
 material-material = "com.google.android.material:material:1.12.0"

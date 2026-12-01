@@ -10,6 +10,7 @@ import android.view.WindowManager;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import org.signal.core.ui.util.ThemeUtil;
 
@@ -34,7 +35,7 @@ public final class WindowUtil {
   public static void clearLightNavigationBar(@NonNull Window window) {
     if (Build.VERSION.SDK_INT < 27) return;
 
-    clearSystemUiFlags(window, View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+    controller(window).setAppearanceLightNavigationBars(false);
   }
 
   public static void clearTranslucentNavigationBar(@NonNull Window window) {
@@ -44,7 +45,7 @@ public final class WindowUtil {
   public static void setLightNavigationBar(@NonNull Window window) {
     if (Build.VERSION.SDK_INT < 27) return;
 
-    setSystemUiFlags(window, View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+    controller(window).setAppearanceLightNavigationBars(true);
   }
 
   public static void setNavigationBarColor(@NonNull Activity activity, @ColorInt int color) {
@@ -67,11 +68,11 @@ public final class WindowUtil {
   }
 
   public static void clearLightStatusBar(@NonNull Window window) {
-    clearSystemUiFlags(window, View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+    controller(window).setAppearanceLightStatusBars(false);
   }
 
   public static void setLightStatusBar(@NonNull Window window) {
-    setSystemUiFlags(window, View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+    controller(window).setAppearanceLightStatusBars(true);
   }
 
   public static void clearTranslucentStatusBar(@NonNull Window window) {
@@ -96,19 +97,7 @@ public final class WindowUtil {
     return rectangle.top > 0;
   }
 
-  private static void clearSystemUiFlags(@NonNull Window window, int flags) {
-    View view    = window.getDecorView();
-    int  uiFlags = view.getSystemUiVisibility();
-
-    uiFlags &= ~flags;
-    view.setSystemUiVisibility(uiFlags);
-  }
-
-  private static void setSystemUiFlags(@NonNull Window window, int flags) {
-    View view    = window.getDecorView();
-    int  uiFlags = view.getSystemUiVisibility();
-
-    uiFlags |= flags;
-    view.setSystemUiVisibility(uiFlags);
+  private static @NonNull WindowInsetsControllerCompat controller(@NonNull Window window) {
+    return new WindowInsetsControllerCompat(window, window.getDecorView());
   }
 }

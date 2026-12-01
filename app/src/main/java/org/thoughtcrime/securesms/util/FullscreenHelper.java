@@ -8,10 +8,12 @@ import android.view.Window;
 import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.graphics.Insets;
 import androidx.core.view.DisplayCutoutCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 /**
  * Encapsulates logic to properly show/hide system UI/chrome in a full screen setting. Also
@@ -90,51 +92,60 @@ public final class FullscreenHelper {
   }
 
   public void showAndHideWithSystemUI(@NonNull Window window, @NonNull View... views) {
-    window.getDecorView().setOnSystemUiVisibilityChangeListener(visibility -> {
-      boolean hide = (visibility & View.SYSTEM_UI_FLAG_FULLSCREEN) != 0;
+    ViewCompat.setOnApplyWindowInsetsListener(window.getDecorView(), (view, insets) -> {
+      boolean hide = !areBarsVisible(insets);
 
-      for (View view : views) {
-        if (view == null) {
+      for (View target : views) {
+        if (target == null) {
           continue;
         }
 
-        view.animate()
+        target.animate()
             .alpha(hide ? 0 : 1)
             .withStartAction(() -> {
               if (!hide) {
-                view.setVisibility(View.VISIBLE);
+                target.setVisibility(View.VISIBLE);
               }
             })
             .withEndAction(() -> {
               if (hide) {
-                view.setVisibility(View.INVISIBLE);
+                target.setVisibility(View.INVISIBLE);
               }
             })
             .start();
       }
+      return ViewCompat.onApplyWindowInsets(view, insets);
     });
   }
 
   public void toggleUiVisibility() {
     if (isSystemUiVisible()) {
-      showSystemUI();
-    } else {
       hideSystemUI();
+    } else {
+      showSystemUI();
     }
   }
 
   public boolean isSystemUiVisible() {
-    int systemUiVisibility = activity.getWindow().getDecorView().getSystemUiVisibility();
-    return (systemUiVisibility & View.SYSTEM_UI_FLAG_FULLSCREEN) != 0;
+    return areBarsVisible(ViewCompat.getRootWindowInsets(activity.getWindow().getDecorView()));
+  }
+
+  private static boolean areBarsVisible(@Nullable WindowInsetsCompat insets) {
+    if (insets == null) {
+      return true;
+    }
+
+    return insets.isVisible(WindowInsetsCompat.Type.statusBars()) || insets.isVisible(WindowInsetsCompat.Type.navigationBars());
   }
 
   public void hideSystemUI() {
-    activity.getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE              |
-                                                              View.SYSTEM_UI_FLAG_LAYOUT_STABLE          |
-                                                              View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION |
-                                                              View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN      |
-                                                              View.SYSTEM_UI_FLAG_HIDE_NAVIGATION        |
-                                                              View.SYSTEM_UI_FLAG_FULLSCREEN);
+    hideSystemUI(activity.getWindow());
+  }
+
+  public static void hideSystemUI(@NonNull Window window) {
+    WindowInsetsControllerCompat controller = controller(window);
+    controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+    controller.hide(WindowInsetsCompat.Type.systemBars());
   }
 
   public void showSystemUI() {
@@ -142,8 +153,10 @@ public final class FullscreenHelper {
   }
 
   public static void showSystemUI(@NonNull Window window) {
-    window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE          |
-                                                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION |
-                                                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+    controller(window).show(WindowInsetsCompat.Type.systemBars());
+  }
+
+  private static @NonNull WindowInsetsControllerCompat controller(@NonNull Window window) {
+    return new WindowInsetsControllerCompat(window, window.getDecorView());
   }
 }

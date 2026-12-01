@@ -23,6 +23,7 @@ import org.signal.core.util.concurrent.SignalExecutors
 import org.signal.core.util.getParcelableCompat
 import org.signal.core.util.logging.Log
 import org.thoughtcrime.securesms.R
+import org.thoughtcrime.securesms.components.KeyboardAwareLinearLayout
 import org.thoughtcrime.securesms.components.emoji.MediaKeyboard
 import org.thoughtcrime.securesms.components.mention.MentionAnnotation
 import org.thoughtcrime.securesms.components.settings.DSLConfiguration
@@ -154,6 +155,7 @@ class StoryGroupReplyFragment :
 
     recyclerView = view.findViewById(R.id.recycler)
     composer = view.findViewById(R.id.composer)
+    composer.setInsetPaddingMode(KeyboardAwareLinearLayout.InsetPaddingMode.KEYBOARD)
     notInGroup = view.findViewById(R.id.not_in_group)
 
     lifecycleDisposable.bindTo(viewLifecycleOwner)

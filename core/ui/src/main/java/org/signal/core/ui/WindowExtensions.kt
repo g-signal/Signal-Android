@@ -5,8 +5,15 @@
 
 package org.signal.core.ui
 
+import android.graphics.Color
+import android.os.Build
 import android.view.Window
 import android.view.WindowManager
+import androidx.core.view.WindowCompat
+import org.signal.core.ui.util.ThemeUtil
+
+private val DARK_NAVIGATION_BAR_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
+private val LIGHT_NAVIGATION_BAR_SCRIM = Color.argb(0xe6, 0xff, 0xff, 0xff)
 
 /**
  * Initializes screenshot security on the window based on user preferences.
@@ -16,5 +23,25 @@ fun Window.initializeScreenshotSecurity() {
     addFlags(WindowManager.LayoutParams.FLAG_SECURE)
   } else {
     clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+  }
+}
+
+/**
+ * Enables edge-to-edge for a dialog window. Activity windows are handled by BaseActivity, but
+ * dialog windows need to opt in independently.
+ */
+@Suppress("DEPRECATION")
+fun Window.enableEdgeToEdge() {
+  WindowCompat.setDecorFitsSystemWindows(this, false)
+
+  if (Build.VERSION.SDK_INT >= 35) {
+    return
+  }
+
+  statusBarColor = Color.TRANSPARENT
+  navigationBarColor = when {
+    Build.VERSION.SDK_INT >= 29 -> Color.TRANSPARENT
+    Build.VERSION.SDK_INT >= 27 && ThemeUtil.getThemedBoolean(context, android.R.attr.windowLightNavigationBar) -> LIGHT_NAVIGATION_BAR_SCRIM
+    else -> DARK_NAVIGATION_BAR_SCRIM
   }
 }
