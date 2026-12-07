@@ -48,8 +48,8 @@ import org.thoughtcrime.securesms.BiometricDeviceLockContract
 import org.thoughtcrime.securesms.DevicePinAuthEducationSheet
 import org.thoughtcrime.securesms.R
 import org.signal.core.ui.R as CoreUiR
-import org.thoughtcrime.securesms.compose.ComposeFragment
-import org.thoughtcrime.securesms.permissions.Permissions
+import org.signal.core.ui.compose.ComposeFragment
+import org.signal.core.ui.permissions.Permissions
 import org.thoughtcrime.securesms.util.navigation.safeNavigate
 import org.whispersystems.signalservice.internal.push.LinkBaLinkedUserInfoResponse
 
@@ -287,7 +287,7 @@ private fun UnlinkedContent(onScanClick: () -> Unit) {
         )
 
         Icon(
-          imageVector = ImageVector.vectorResource(id = R.drawable.symbol_chevron_right_24),
+          imageVector = ImageVector.vectorResource(id = CoreUiR.drawable.symbol_chevron_right_24),
           contentDescription = null,
           tint = MaterialTheme.colorScheme.onSurfaceVariant,
           modifier = Modifier.size(20.dp)

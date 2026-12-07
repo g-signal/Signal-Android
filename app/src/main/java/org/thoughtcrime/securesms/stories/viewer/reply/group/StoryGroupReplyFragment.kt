@@ -23,13 +23,14 @@ import org.signal.core.util.concurrent.SignalExecutors
 import org.signal.core.util.getParcelableCompat
 import org.signal.core.util.logging.Log
 import org.thoughtcrime.securesms.R
+import org.thoughtcrime.securesms.components.KeyboardAwareLinearLayout
 import org.thoughtcrime.securesms.components.emoji.MediaKeyboard
 import org.thoughtcrime.securesms.components.mention.MentionAnnotation
 import org.thoughtcrime.securesms.components.settings.DSLConfiguration
 import org.thoughtcrime.securesms.components.settings.configure
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchKey
 import org.thoughtcrime.securesms.conversation.MarkReadHelper
-import org.thoughtcrime.securesms.conversation.colors.Colorizer
+import org.thoughtcrime.securesms.conversation.colors.ColorizerV1
 import org.thoughtcrime.securesms.conversation.ui.inlinequery.InlineQuery
 import org.thoughtcrime.securesms.conversation.ui.inlinequery.InlineQueryChangedListener
 import org.thoughtcrime.securesms.conversation.ui.inlinequery.InlineQueryResultsController
@@ -114,7 +115,8 @@ class StoryGroupReplyFragment :
     ownerProducer = { requireActivity() }
   )
 
-  private val colorizer = Colorizer()
+  @Suppress("DEPRECATION")
+  private val colorizer = ColorizerV1()
   private val lifecycleDisposable = LifecycleDisposable()
 
   private val storyId: Long
@@ -153,6 +155,7 @@ class StoryGroupReplyFragment :
 
     recyclerView = view.findViewById(R.id.recycler)
     composer = view.findViewById(R.id.composer)
+    composer.setInsetPaddingMode(KeyboardAwareLinearLayout.InsetPaddingMode.KEYBOARD)
     notInGroup = view.findViewById(R.id.not_in_group)
 
     lifecycleDisposable.bindTo(viewLifecycleOwner)

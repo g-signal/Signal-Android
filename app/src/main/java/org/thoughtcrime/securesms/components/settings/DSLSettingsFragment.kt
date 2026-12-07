@@ -11,12 +11,14 @@ import androidx.annotation.MenuRes
 import androidx.annotation.StringRes
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import org.thoughtcrime.securesms.LoggingFragment
+import org.signal.core.ui.logging.LoggingFragment
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.util.Material3OnScrollHelper
+import org.thoughtcrime.securesms.util.SystemWindowInsetsSetter
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingAdapter
 
 /**
@@ -32,6 +34,9 @@ abstract class DSLSettingsFragment(
 
   protected var recyclerView: RecyclerView? = null
     private set
+
+  /** Set by settings with text input so the list follows the IME in an edge-to-edge window. */
+  protected open val listAvoidsKeyboard: Boolean = false
 
   private var toolbar: Toolbar? = null
 
@@ -68,6 +73,10 @@ abstract class DSLSettingsFragment(
       getMaterial3OnScrollHelper(toolbar)?.let {
         it.attach(this)
       }
+
+      val insetTypes = WindowInsetsCompat.Type.navigationBars() or
+        if (listAvoidsKeyboard) WindowInsetsCompat.Type.ime() else 0
+      SystemWindowInsetsSetter.attach(this, viewLifecycleOwner, insetTypes)
     }
 
     when (settingsAdapter) {

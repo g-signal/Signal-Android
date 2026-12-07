@@ -5,13 +5,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.widget.Toolbar
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import io.reactivex.rxjava3.kotlin.subscribeBy
+import org.signal.core.ui.logging.LoggingFragment
 import org.signal.core.util.concurrent.LifecycleDisposable
 import org.thoughtcrime.securesms.ContactSelectionListFragment
-import org.thoughtcrime.securesms.LoggingFragment
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.ContactFilterView
 import org.thoughtcrime.securesms.contacts.ContactSelectionDisplayMode
@@ -20,6 +22,7 @@ import org.thoughtcrime.securesms.contacts.selection.ContactSelectionArguments
 import org.thoughtcrime.securesms.groups.SelectionLimits
 import org.thoughtcrime.securesms.recipients.RecipientId
 import org.thoughtcrime.securesms.util.ViewUtil
+import org.thoughtcrime.securesms.util.SystemWindowInsetsSetter
 import org.thoughtcrime.securesms.util.views.CircularProgressMaterialButton
 import java.util.Optional
 import java.util.function.Consumer
@@ -89,6 +92,12 @@ class SelectRecipientsFragment : LoggingFragment(), ContactSelectionListFragment
         .doOnTerminate { addToProfile?.cancelSpinning() }
         .subscribeBy(onSuccess = { findNavController().navigateUp() })
     }
+
+    toolbar.updateLayoutParams { height = ViewGroup.LayoutParams.WRAP_CONTENT }
+    SystemWindowInsetsSetter.attach(toolbar, viewLifecycleOwner, WindowInsetsCompat.Type.statusBars())
+    val bottomInsets = WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.ime()
+    SystemWindowInsetsSetter.attach(view.findViewById(R.id.contact_selection_list_fragment), viewLifecycleOwner, bottomInsets)
+    addToProfile?.let { SystemWindowInsetsSetter.attach(it, viewLifecycleOwner, bottomInsets, SystemWindowInsetsSetter.ApplyMode.MARGIN) }
 
     updateAddToProfile()
   }
